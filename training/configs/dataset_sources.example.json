@@ -1,0 +1,53 @@
+{
+  "$comment": "Copy to dataset_sources.json and edit after inspecting each export. Only classes listed under 'map' are accepted. The pipeline never guesses.",
+  "target_class_id": 0,
+  "target_class_name": "pothole",
+  "sources": {
+    "hrp4k": {
+      "notes": "Single-class dataset. Empty label files are NOT verified negatives and must be listed explicitly.",
+      "map": {
+        "0": 0,
+        "pothole": 0
+      },
+      "exclude": [],
+      "review": []
+    },
+    "dib_potholes": {
+      "notes": "YOLO TXT + VOC XML. Use the annotated images only; videos are qualitative.",
+      "map": {
+        "0": 0,
+        "pothole": 0
+      },
+      "exclude": [],
+      "review": []
+    },
+    "rdd2022": {
+      "notes": "D40 only. Already handled by convert_voc_to_yolo.py; listed here for completeness.",
+      "map": {
+        "D40": 0
+      },
+      "exclude": [
+        "D00",
+        "D10",
+        "D20"
+      ],
+      "review": []
+    },
+    "smartathon": {
+      "notes": "UNVERIFIED class names. Inspect the export's data.yaml and sample images before approving 'review' entries. 'manhole' is a different road feature and is always excluded.",
+      "map": {
+        "pothole": 0
+      },
+      "exclude": [
+        "manhole"
+      ],
+      "review": [
+        "bache",
+        "porthole",
+        "object",
+        "-1",
+        "0"
+      ]
+    }
+  }
+}

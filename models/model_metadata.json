@@ -1,0 +1,56 @@
+{
+  "model_version": "E01_yolo26m_640_smartathon",
+  "experiment_id": "E01_yolo26m_640_smartathon",
+  "architecture": "YOLO26m",
+  "base_checkpoint": "yolo26m.pt",
+  "base_checkpoint_sha256": "401cea9ab23ad19246ff7744859816bc599f350e93c9dd30367b6f0a0745d0b7",
+  "base_checkpoint_pinned_sha256": null,
+  "checkpoint_sha256": "a0f593277de858e450251485766c20321704910f823de255c64925bd4aa9d637",
+  "dataset_manifest_sha256": "738a251ae74ab4d0628780ba9c3d6c19f63af5dca484ecbd39c1a4b30abb0a10",
+  "dataset_version": "smartathon-verified-d032",
+  "split_seed": 42,
+  "ultralytics_version": "8.4.153",
+  "image_size": 640,
+  "confidence_threshold": 0.29,
+  "trained_at": "2026-12-13T22:08:14.911066+00:00",
+  "gpu": "Tesla T4",
+  "notes": [
+    "Threshold 0.29 was selected on validation by F1 and frozen before the single test evaluation; it was not tuned on test.",
+    "Test metrics are from the project evaluator (one-to-one matching at IoU >= 0.50) on the frozen Smartathon test split: 1,385 images, 3,620 boxes.",
+    "Validation numbers come from Ultralytics model.val() at its own confidence setting, so the val mAP50 is not directly comparable with the test mAP50 from the project evaluator.",
+    "The test domain is Smartathon only. Smartathon has no verified negatives, so the false positive rate on empty road is not measured.",
+    "3,309 Smartathon images have no trustworthy sequence id and are split at image level, so the split is not claimed leakage-free.",
+    "Training completed on 60 epochs with one resume (epoch 45 onward); resume is not bit-identical re-execution."
+  ],
+  "metrics": {
+    "threshold": 0.29,
+    "iou_threshold": 0.5,
+    "images": 1385,
+    "ground_truth": 3620,
+    "predictions": 3126,
+    "true_positives": 2439,
+    "false_positives": 687,
+    "false_negatives": 1181,
+    "precision": 0.78023,
+    "recall": 0.673757,
+    "f1": 0.723095,
+    "map50": 0.737787,
+    "map50_95": 0.42925
+  },
+  "per_source": {
+    "smartathon": {
+      "threshold": 0.29,
+      "iou_threshold": 0.5,
+      "images": 1385,
+      "ground_truth": 3620,
+      "predictions": 3126,
+      "true_positives": 2439,
+      "false_positives": 687,
+      "false_negatives": 1181,
+      "precision": 0.78023,
+      "recall": 0.673757,
+      "f1": 0.723095
+    }
+  },
+  "per_country": null
+}

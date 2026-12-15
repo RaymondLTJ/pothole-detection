@@ -1,0 +1,71 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv*/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Environment
+.env
+backend/.env
+
+# Node
+node_modules/
+frontend/dist/
+frontend/.vite/
+npm-debug.log*
+
+# Data: never commit datasets or audit outputs with dataset content
+data/raw/*
+data/staging/*
+data/processed/*
+data/processed_*/
+data/audit/*
+data/audit_*/
+data/colab_bundle/
+data/colab_bundle*/
+data/colab_bundle.zip
+
+# Colab upload artifacts
+dist/
+!data/raw/.gitkeep
+!data/staging/.gitkeep
+!data/processed/.gitkeep
+!data/audit/.gitkeep
+
+# Runtime artifacts
+uploads/*
+outputs/*
+!uploads/.gitkeep
+!outputs/.gitkeep
+backend/uploads/
+backend/outputs/
+
+# Training run artifacts (large; exported from Colab)
+training-results/*
+!training-results/.gitkeep
+
+# Local source-mapping and balancing configs (derived from the examples)
+training/configs/dataset_sources.json
+training/configs/balance.json
+
+# Model weights (large; supplied manually)
+models/*.pt
+models/*.onnx
+models/*.torchscript
+models/*.mlpackage
+models/*.tflite
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log

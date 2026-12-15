@@ -1,0 +1,11 @@
+{
+  "$comment": "Copy to balance.json to enable source balancing. Caps apply at GROUP level: a group is either kept whole or dropped whole, and images are never duplicated. Default policy is no balancing at all.",
+  "enabled": true,
+  "apply_to_splits": [
+    "train"
+  ],
+  "caps": {
+    "smartathon": 1500
+  },
+  "seed_offset": 0
+}
