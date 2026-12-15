@@ -56,6 +56,7 @@ training/configs/balance.json
 
 # Model weights (large; supplied manually)
 models/*.pt
+!models/best.pt
 models/*.onnx
 models/*.torchscript
 models/*.mlpackage

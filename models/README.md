@@ -1,22 +1,21 @@
 # Model artifacts
 
-This directory holds the locally trained weights. They are not committed to Git.
-
-Place the manually trained artifacts here:
+`models/best.pt` is the delivered E01 checkpoint and **is committed to this repository** under
+AGPL-3.0 (D-039), so a clone can run inference immediately.
 
 ```text
 models/
-├── best.pt                 # required for inference
-└── model_metadata.json     # optional; actual evaluation values only
+├── best.pt                # required for inference; E01_yolo26m_640_smartathon
+└── model_metadata.json    # measured evaluation values only, displayed verbatim by the UI
 ```
 
-- Fine-tune with `training/colab/finetune_yolo26m_pothole.ipynb` in Google Colab.
-- `best.pt` must be a **YOLO26** detection model with one class named `pothole` (class ID 0).
-- The starting checkpoint is the official `yolo26m.pt` (D-033); the external
+- Fine-tuned in Google Colab from the official `yolo26m.pt` (D-033). The external
   `dronefreak/hrp4k-yolo26m` checkpoint is retired and never substituted.
-- `model_metadata.json` is copied from `training-results/<EXPERIMENT>/model_metadata.json`. It is
+- `best.pt` must be a **YOLO26** detection model with one class named `pothole` (class ID 0).
+- `model_metadata.json` is copied from `training-results/<EXPERIMENT>/model_metadata.json` and is
   generated from measured values only.
 - The application starts without `best.pt`, but image and video inference return `503`.
 - No COCO, YOLOv8, YOLO11, RT-DETR, or other fallback weights are substituted.
-- Model weights are excluded from Git by `.gitignore`.
-- Weights inherit AGPL-3.0 from Ultralytics and are for local use only; do not redistribute them.
+- `best.pt` is AGPL-3.0 (checkpoint `license` key: `AGPL-3.0 (https://ultralytics.com/license)`); see
+  the repository `LICENSE`. Source and training scripts are in this repository.
+- Other checkpoints (`*.pt`) and datasets stay out of Git; `.gitignore` excludes them.

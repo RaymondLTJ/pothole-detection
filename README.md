@@ -115,6 +115,10 @@ The model must be a YOLO26 detection checkpoint with a class named `pothole` (cl
 it, copy the new `best.pt` (and optionally a metadata JSON with only measured values) into `models/`,
 then restart the backend so the loaded model is refreshed.
 
+`models/best.pt` is committed to this repository under **AGPL-3.0**, so a fresh clone can run inference
+immediately. The checkpoint's embedded `license` key is `AGPL-3.0 (https://ultralytics.com/license)`;
+see `LICENSE` and the License section below.
+
 If `models/best.pt` is absent, `/api/v1/model/status` reports `available: false` with a reason, and
 inference endpoints return `503`.
 
@@ -287,7 +291,7 @@ docs/              product, architecture, dataset, training, evaluation, API doc
   near-duplicate leakage is possible and is not claimed otherwise.
 - The external HF YOLOv8s reference (test F1 0.813) is optimistic because its training split is leaky
   and may overlap this test set; it is not a project result.
-- Weights inherit AGPL-3.0 from Ultralytics. Local personal use only; do not redistribute them.
+- The delivered checkpoint and this code are distributed under AGPL-3.0; see the License section.
 - Chitale is excluded unless licensing/provenance is verified; Zenodo 13334878 is excluded unless
   object-level boxes are verified.
 
@@ -300,3 +304,18 @@ E01 run used the official `yolo26m.pt` starting point on the frozen Smartathon s
 Dataset preparation, bundle creation, and Colab commands are documented in `training/README.md`.
 The Colab notebook is currently left on the rejected E04 recipe for reproducibility; do not run it
 unless you deliberately intend a new experiment.
+
+## 13. License
+
+- **Code and model weights:** GNU Affero General Public License v3.0 (`LICENSE`). `models/best.pt` is a
+  fine-tune of the official Ultralytics `yolo26m.pt` checkpoint and inherits its AGPL-3.0 terms. The
+  training scripts and experiment records that produced it are in this repository.
+- **Dataset:** Smartathon only, recorded license **Public Domain**
+  (https://universe.roboflow.com/smartathon/new-pothole-detection). Raw images, labels, manifests, and
+  dataset audits are **not** committed; only the trained weights and code are distributed.
+- The third-party reference checkpoint `hf_yolov8s_smartathon.pt` is not part of this repository and is
+  not licensed for redistribution here.
+- If you expose the app over a network, AGPL §13 requires offering the corresponding source to users;
+  this repository is that source. This is not legal advice.
+
+Copyright (c) 2026 Raymond Tjen. Ultralytics YOLO26 and the base checkpoint are copyright Ultralytics.

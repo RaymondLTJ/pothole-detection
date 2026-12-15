@@ -79,7 +79,11 @@ around. The previous YOLOv8 notebook remains on disk as historical reference but
 tests or documentation. The backend stays architecture-agnostic: it loads any valid single-class model
 at `models/best.pt` and validates the `pothole` class.
 
-## D-019 — AGPL-3.0 weights, local use only
+## D-019 — AGPL-3.0 weights, local use only (superseded by D-039)
+
+**Superseded 2026-12-16:** the weights are now published under AGPL-3.0 with the source in this
+repository (D-039). The text below is kept as the original record.
+
 The base checkpoint and any derived weights inherit AGPL-3.0 from Ultralytics. Weights are not
 redistributed by this repository. Use is local and personal. Exposing the app beyond a local machine
 would trigger AGPL source-availability review before deployment. Recorded in
@@ -391,3 +395,24 @@ the final model decision for this project.
   claimed leakage-free.
 - No further training, dataset download, or Colab run is started by the assistant. Reopening training
   requires a new decision record from the project owner.
+
+## D-039 — Publish the E01 checkpoint with the code under AGPL-3.0
+
+**Date:** 2026-12-16
+
+The project owner decided to publish this repository publicly **with** the delivered E01 checkpoint, so
+another person can clone it and run inference locally without obtaining weights separately.
+
+- Dataset: still Smartathon only (D-032). Its recorded license is **Public Domain**
+  (https://universe.roboflow.com/smartathon/new-pothole-detection), so no dataset-license obstacle
+  applies. Raw images, labels, manifests, audits, and split files are still not committed; the split
+  manifest stays on disk and is regenerable.
+- Weights: the checkpoint embeds `license = "AGPL-3.0 (https://ultralytics.com/license)"`. AGPL permits
+  redistribution when the corresponding source is available, so `LICENSE` (AGPL-3.0) and this
+  repository's code/training scripts accompany `models/best.pt`.
+- Committed artifact: `models/best.pt`, 44,023,833 bytes, SHA-256
+  `a0f593277de858e450251485766c20321704910f823de255c64925bd4aa9d637`. The third-party
+  `hf_yolov8s_smartathon.pt` reference checkpoint stays out of Git.
+- D-019 ("local use only, no redistribution") is **superseded**. Network serving still triggers the
+  AGPL §13 source-availability obligation; this repository is the offered source.
+- R-23 updated. No training, dataset, threshold, or metric change is implied by this decision.

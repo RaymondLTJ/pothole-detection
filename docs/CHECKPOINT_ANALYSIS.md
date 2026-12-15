@@ -161,14 +161,13 @@ Implications:
 
 The checkpoint inherits `AGPL-3.0` from Ultralytics.
 
-- This project uses the weights for local, personal inference only.
-- Model weights are not redistributed by this repository, and `.gitignore` excludes them.
-- Serving an AGPL-licensed model over a network can trigger source-availability obligations under
-  AGPL §13. If this project is ever exposed beyond a local machine, that obligation must be
-  reviewed before deployment.
+- `models/best.pt` is redistributed by this repository under AGPL-3.0 (D-039), together with the source
+  and training scripts that produced it.
+- Serving the model over a network triggers the AGPL §13 source-availability obligation; this
+  repository is the offered source.
 - Training a derived model does not remove the upstream AGPL obligations on the resulting weights.
 
-This is recorded as a standing constraint, not a resolved legal opinion.
+This is recorded as a project decision, not a legal opinion.
 
 ## 8. Consequences for the fine-tuning plan
 

@@ -157,4 +157,5 @@ Status legend: `[ ]` pending, `[~]` in progress, `[x]` done.
 | E04 executed | executed: 60 epochs with one resume at 51 on dataset v2; test measured once; val F1 0.7001 failed the 0.73 gate (D-037) |
 | Delivered model | E01 final (`models/best.pt`, SHA-256 `a0f59327…d637`); 0.85 objective reported as not met (D-038) |
 | Disk cleanup | removed `data/processed_v2`, `data/colab_bundle_v2*`, `data/processed_hrp4k_mix`, `data/processed_r1`, `data/raw/hrp4k`, stale staging manifests, and E04 weights/curves; kept E04 metric/config records (D-038) |
+| Public repo with weights | `models/best.pt` committed under AGPL-3.0 with `LICENSE`; dataset and third-party checkpoints excluded (D-039) |
 | Independent (unseen-source) test tier | designed; requires audited additional data |

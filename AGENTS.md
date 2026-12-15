@@ -92,7 +92,8 @@ npm --prefix frontend run build
 - Required artifacts: `models/best.pt`, optionally `models/model_metadata.json`.
 - Display actual metadata metrics only; never invent values.
 - Never quote model-card metrics as project results; measure them with the shared evaluator.
-- Weights are AGPL-3.0. Local personal use only; no redistribution.
+- Weights and code are AGPL-3.0 and are distributed in this public repository (D-039); keep the license
+  and corresponding source available. Dataset files and third-party checkpoints stay out of Git.
 
 ## Documentation source of truth
 
