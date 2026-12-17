@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import subprocess
 import time
 from pathlib import Path
 
@@ -45,6 +46,25 @@ def poll_job(client: TestClient, job_id: str, timeout: float = 15.0) -> dict:
     pytest.fail(f"Job did not finish in time: {last}")
 
 
+def remux_to_mkv(source: Path, destination: Path) -> bytes:
+    """Copy the synthetic stream into an MKV container without re-encoding."""
+    try:
+        from imageio_ffmpeg import get_ffmpeg_exe
+
+        executable = get_ffmpeg_exe()
+    except Exception:  # pragma: no cover - env dependent
+        pytest.skip("imageio-ffmpeg is not installed")
+
+    result = subprocess.run(
+        [executable, "-hide_banner", "-loglevel", "error", "-y", "-i", str(source),
+         "-c", "copy", str(destination)],
+        capture_output=True,
+    )
+    if result.returncode != 0 or not destination.is_file():
+        pytest.skip(f"Could not remux to MKV: {result.stderr.decode('utf-8', 'replace')}")
+    return destination.read_bytes()
+
+
 def test_missing_model_returns_503(client: TestClient, tmp_path: Path) -> None:
     data = make_video(tmp_path / "input.mp4")
     response = client.post(VIDEO_URL, files={"file": ("road.mp4", data, "video/mp4")})
@@ -56,7 +76,7 @@ def test_unsupported_video_extension_returns_415(
 ) -> None:
     data = make_video(tmp_path / "input.mp4")
     response = fake_client.post(
-        VIDEO_URL, files={"file": ("road.mkv", data, "video/x-matroska")}
+        VIDEO_URL, files={"file": ("road.mp3", data, "audio/mpeg")}
     )
     assert response.status_code == 415
 
@@ -105,8 +125,27 @@ def test_video_job_lifecycle_with_mocked_model(
     assert output.headers["content-type"] == "video/mp4"
     assert len(output.content) > 100
 
+    # Browsers can only play H.264 in an MP4: require the avc1 sample entry and
+    # a leading moov atom (faststart) so playback starts before the full download.
+    assert b"avc1" in output.content
+    assert output.content.find(b"moov") < output.content.find(b"mdat")
+
     upload_dir = fake_client.app.state.settings.upload_dir
     assert list(upload_dir.iterdir()) == []
+
+
+def test_mkv_input_is_accepted(fake_client: TestClient, tmp_path: Path) -> None:
+    make_video(tmp_path / "input.mp4", frames=6)
+    data = remux_to_mkv(tmp_path / "input.mp4", tmp_path / "input.mkv")
+
+    response = fake_client.post(
+        VIDEO_URL, files={"file": ("drive.mkv", data, "video/x-matroska")}
+    )
+    assert response.status_code == 202, response.text
+
+    completed = poll_job(fake_client, response.json()["job_id"])
+    assert completed["status"] == "completed", completed
+    assert completed["processed_frames"] >= 1
 
 
 def test_unknown_job_returns_404(fake_client: TestClient) -> None:

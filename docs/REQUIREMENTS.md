@@ -18,12 +18,15 @@
 - Invalid input returns 4xx; missing model returns 503; inference failure 500.
 
 ### FR-3 Video inference
-- `POST /api/v1/inference/video` accepts MP4/AVI/MOV, validates and stores the file, creates a job,
+- `POST /api/v1/inference/video` accepts MP4/M4V/MOV/AVI/MKV/WebM/WMV/FLV/MPEG/TS, validates
+  (extension + container signature + decodability) and stores the file, creates a job,
   returns `job_id` and status immediately (HTTP 202).
 - Processing is sequential in a single background worker.
 - `GET /api/v1/jobs/{job_id}` returns status, progress, counts, timing, FPS, output URL, and error.
 - `GET /api/v1/jobs/{job_id}/result` returns the completed job payload (409 if not completed).
-- Output MP4 preserves source dimensions/FPS when possible; `mp4v` codec with documented fallback.
+- Output MP4 preserves source dimensions/FPS when possible; encoded as H.264 (`avc1`) via the
+  bundled FFmpeg so it plays in a browser. If the encoder fails, the job fails with a clear error
+  and no partial output is kept.
 
 ### FR-4 Job lifecycle
 - States: `queued` -> `processing` -> `completed` | `failed`.

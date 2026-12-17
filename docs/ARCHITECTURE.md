@@ -58,9 +58,10 @@ process and reused.
 1. Router streams upload to `uploads/` with size limit.
 2. Validate extension/magic and open with `cv2.VideoCapture`; read width/height/fps/frame count.
 3. Create job (`queued`) and submit to a single-worker `ThreadPoolExecutor`.
-4. Job worker moves to `processing`, opens capture/writer, loops frames:
-   infer -> draw -> write; updates counters/progress under a lock.
-5. On completion: `completed`, output URL, stats. On error: `failed`, message, cleanup.
+4. Job worker moves to `processing`, opens the capture and an H.264 writer (FFmpeg bundled with
+   `imageio-ffmpeg`), then loops frames: infer -> draw -> encode; updates counters/progress under a lock.
+5. On completion: flush/verify the encoder, `completed`, output URL, stats. On error: `failed`,
+   message, cleanup.
 6. Upload is deleted in `finally`; capture/writer released in `finally`.
 7. HTTP request is never blocked for the whole processing duration.
 

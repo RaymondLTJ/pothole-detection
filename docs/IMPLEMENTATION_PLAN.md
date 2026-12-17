@@ -52,7 +52,7 @@ Status legend: `[ ]` pending, `[~]` in progress, `[x]` done.
 
 - [x] Upload validation + probe
 - [x] Sequential OpenCV frame processing
-- [x] Annotated MP4 writer with fallback codec
+- [x] Annotated MP4 writer (H.264 via bundled FFmpeg)
 - [x] In-memory job manager (single worker)
 - [x] Progress/job endpoints + output retrieval
 - [x] Resource cleanup and partial-output removal

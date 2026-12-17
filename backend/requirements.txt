@@ -6,6 +6,9 @@ pydantic-settings>=2.4,<3
 numpy>=1.26
 opencv-python>=4.10,<6
 pillow>=10.4
+# Bundles an FFmpeg binary with libx264: annotated videos are encoded as H.264 so
+# browsers can play them. OpenCV's own `mp4v` output is MPEG-4 Part 2 and does not play.
+imageio-ffmpeg>=0.5,<1
 # Pinned to the release that produced the base checkpoint. Requires Python 3.11:
 # 8.4.153 is not published for Python 3.14, so a 3.14 venv cannot install this file.
 ultralytics==8.4.153

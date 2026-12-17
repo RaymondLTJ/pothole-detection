@@ -53,6 +53,7 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 | Node.js | 20.19+ or 22.12+ (required by Vite 8) |
 | GPU | optional; CUDA PyTorch is used when available, CPU works but is slower |
 | Disk | ~4–5 GB for dependencies; model 44 MB; optional dataset copies |
+| Video input | MP4, M4V, MOV, AVI, MKV, WebM, WMV, FLV, MPEG, TS (must be decodable by OpenCV) |
 
 Check the machine before installing:
 
@@ -211,8 +212,11 @@ CORS_ORIGINS=http://127.0.0.1:5173,http://localhost:5173
 - **Video** (`/video`): upload a video, follow job progress, then play or download the annotated video.
 
 Video jobs are processed frame by frame and tracked in memory. Restarting the backend clears the job
-list; completed files under `outputs/` remain until retention cleanup. Detections are per frame — there
+list; completed files under `outputs/` remain until retention cleanup. Detections are per frame – there
 is no tracking, so frame counts are **not** unique pothole counts.
+
+Annotated videos are encoded as H.264 (`libx264`, via the FFmpeg binary bundled with
+`imageio-ffmpeg`) so the browser can play them inline. The result is also downloadable as MP4.
 
 ### API summary
 
@@ -272,7 +276,8 @@ docs/              product, architecture, dataset, training, evaluation, API doc
 | Frontend cannot reach API | Start the backend on `127.0.0.1:8000`; Vite proxies `/api`; check `CORS_ORIGINS` |
 | Port 8000 or 5173 already in use | Stop the other process or change the port in `scripts/start-backend.ps1` / Vite config |
 | Upload rejected with 413 | Increase `MAX_UPLOAD_MB` or use a smaller file |
-| Video job fails | Use an MP4 input; check the job `error`; `mp4v` is preferred for output |
+| Video job fails | Read the job `error`; reinstall `backend\requirements.txt` so `imageio-ffmpeg` (FFmpeg + libx264) is available; confirm the container is decodable |
+| Video will not play in the UI | Only H.264 MP4 output is produced. Files created before D-040 were `mp4v` and are not browser-playable; re-run the job |
 | Video is slow | CPU inference is expected; use CUDA PyTorch or a smaller `IMAGE_SIZE` |
 | Jobs disappear | Job state is in memory; restarting the backend clears it. Output files remain |
 | `ultralytics==8.4.153` fails to install | The venv is not Python 3.11; rebuild it with `py -3.11` |

@@ -68,6 +68,7 @@ def main() -> int:
         "numpy",
         "cv2",
         "PIL",
+        "imageio_ffmpeg",
         "ultralytics",
         "torch",
         "pytest",

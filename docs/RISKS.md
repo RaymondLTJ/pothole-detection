@@ -10,7 +10,7 @@
 | R-6 | Domain shift (datasets vs. user's roads/videos) | Poor real-world performance | Medium | Diverse sources; qualitative video demos; honest limitations |
 | R-7 | Colab GPU variability / OOM | Training failure | Medium | Runtime GPU detection; auto/manual batch; OOM guide; smaller models/imgsz |
 | R-8 | CPU-only local inference | Slow video processing | High on this machine | Documented CPU fallback; async jobs; progress; no GPU assumptions |
-| R-9 | Video codec/writer failure (mp4v/avc1) | No output video | Medium | Codec fallback; writer `isOpened` check; clear job error; cleanup |
+| R-9 | Video encoder failure (FFmpeg/libx264 missing, non-zero exit) | No output video | Medium | Encoder is started before frame processing; encoder exit is verified; clear job error; partial file removed |
 | R-10 | Corrupt/unsupported uploads | Crashes or bad output | Medium | Extension + magic + decode validation; size limit; 4xx errors |
 | R-11 | Long videos / huge uploads | Disk/memory/time | Medium | Streaming upload limit; frame-by-frame; single worker; retention cleanup |
 | R-12 | Model class mismatch (not pothole/single class) | Wrong labels displayed | Medium | Validate task and `pothole` class; status reason; no fallback |

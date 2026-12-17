@@ -12,7 +12,21 @@ from PIL import Image, UnidentifiedImageError
 from app.errors import UnsupportedMediaError, ValidationError
 
 IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".bmp", ".webp"}
-VIDEO_EXTENSIONS = {".mp4", ".avi", ".mov"}
+VIDEO_EXTENSIONS = {
+    ".mp4",
+    ".m4v",
+    ".mov",
+    ".avi",
+    ".mkv",
+    ".webm",
+    ".wmv",
+    ".flv",
+    ".mpg",
+    ".mpeg",
+    ".ts",
+}
+
+VIDEO_FORMATS_HINT = "MP4, M4V, MOV, AVI, MKV, WebM, WMV, FLV, MPEG, or TS"
 
 _OUTPUT_NAME_RE = re.compile(r"^[A-Za-z0-9._-]+\.(?:jpg|jpeg|png|mp4)$", re.IGNORECASE)
 
@@ -57,21 +71,41 @@ class VideoProbe:
 
 def _looks_like_video(path: Path) -> bool:
     try:
-        header = path.read_bytes()[:32]
+        with path.open("rb") as handle:
+            header = handle.read(512)
     except OSError:
         return False
     if len(header) < 12:
         return False
-    if b"ftyp" in header[:16]:
+    # ISO base media file format: MP4, M4V, MOV, 3GP.
+    if header[4:8] == b"ftyp":
         return True
-    return header[:4] == b"RIFF" and b"AVI " in header[:16]
+    # RIFF AVI.
+    if header[:4] == b"RIFF" and header[8:12] == b"AVI ":
+        return True
+    # Matroska / WebM (EBML).
+    if header[:4] == b"\x1aE\xdf\xa3":
+        return True
+    # ASF container: WMV / WMA.
+    if header[:4] == b"\x30\x26\xb2\x75":
+        return True
+    # Flash video.
+    if header[:4] == b"FLV\x01":
+        return True
+    # MPEG program stream.
+    if header[:4] == b"\x00\x00\x01\xba":
+        return True
+    # MPEG transport stream (188-byte packets starting with 0x47).
+    if header[0] == 0x47 and (len(header) < 189 or header[188] == 0x47):
+        return True
+    return False
 
 
 def probe_video(path: Path) -> VideoProbe:
     """Open a video, decode the first frame, and return metadata."""
     if not _looks_like_video(path):
         raise UnsupportedMediaError(
-            "The uploaded file is not a recognizable MP4, MOV, or AVI video."
+            f"The uploaded file is not a recognizable video container ({VIDEO_FORMATS_HINT})."
         )
 
     capture = cv2.VideoCapture(str(path))

@@ -134,7 +134,7 @@ Errors: `413` too large, `415` unsupported type, `400` invalid/corrupt image or 
 
 | Field | Type | Required | Rules |
 |---|---|---|---|
-| `file` | file | yes | mp4/avi/mov; max `MAX_UPLOAD_MB`; decodable video |
+| `file` | file | yes | MP4/M4V/MOV/AVI/MKV/WebM/WMV/FLV/MPEG/TS, decodable; max `MAX_UPLOAD_MB` |
 | `confidence_threshold` | float | no | 0.01–0.99 |
 | `image_size` | int | no | multiple of 32, 256–1536 |
 
@@ -145,6 +145,9 @@ Errors: `413` too large, `415` unsupported type, `400` invalid/corrupt image or 
 ```
 
 Errors: `400` invalid/undecodable video, `413`, `415`, `503` model unavailable.
+
+Output: H.264 (`avc1`) MP4 with `+faststart`, served with `Range` support so browsers can play it
+inline.
 
 ## 5. Job status
 

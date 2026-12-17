@@ -158,8 +158,8 @@ export function VideoDetectionPage() {
 
           <FileDropField
             label="Video file"
-            accept=".mp4,.avi,.mov,video/mp4,video/x-msvideo,video/quicktime"
-            hint="MP4, AVI, or MOV. Maximum size is set by the backend. Long videos take time."
+            accept=".mp4,.m4v,.mov,.avi,.mkv,.webm,.wmv,.flv,.mpg,.mpeg,.ts,video/mp4,video/x-m4v,video/quicktime,video/x-msvideo,video/x-matroska,video/webm,video/x-ms-wmv,video/x-flv,video/mpeg,video/mp2t"
+            hint="MP4, M4V, MOV, AVI, MKV, WebM, WMV, FLV, MPEG, or TS. Maximum size is set by the backend. Long videos take time."
             disabled={submitting || jobActive}
             onFile={selectFile}
           />
@@ -306,7 +306,13 @@ export function VideoDetectionPage() {
 
               {completedOutputUrl && completedDownloadUrl ? (
                 <>
-                  <video className="media-preview" src={completedOutputUrl} controls />
+                  <video
+                    className="media-preview"
+                    src={completedOutputUrl}
+                    controls
+                    playsInline
+                    preload="metadata"
+                  />
                   <a className="button button-secondary" href={completedDownloadUrl}>
                     Download processed video
                   </a>

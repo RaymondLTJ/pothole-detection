@@ -25,7 +25,9 @@ unknown.
 `/api/v1/files/outputs/{filename}` validates name pattern and resolved path. Avoids exposing a static
 directory and path traversal. `download=true` sets attachment disposition.
 
-## D-007 — Video output format
+## D-007 – Video output format
+
+**Superseded by D-040 (2026-12-17):** `mp4v` is not browser-playable; output is now H.264.
 Always MP4 (`mp4v` fourcc first, `avc1` fallback). Preserve source FPS (sane 1–120 clamp) and frame
 dimensions. If no codec works, the job fails with a clear error; no silent corrupt output.
 
@@ -416,3 +418,24 @@ another person can clone it and run inference locally without obtaining weights 
 - D-019 ("local use only, no redistribution") is **superseded**. Network serving still triggers the
   AGPL §13 source-availability obligation; this repository is the offered source.
 - R-23 updated. No training, dataset, threshold, or metric change is implied by this decision.
+
+## D-040 – Annotated videos are H.264 (`avc1`), not `mp4v`
+
+**Date:** 2026-12-17
+
+D-007 chose `mp4v` first with an `avc1` fallback. That combination does not produce a video a browser
+can play: `mp4v` is MPEG-4 Part 2, which Chrome/Edge/Firefox cannot decode in a `<video>` element, and
+on this Windows setup OpenCV reports `avc1` as opened even when the OpenH264 encoder is missing,
+leaving a ~1.5 KB unplayable file. The UI therefore showed a player for a file it could never play.
+
+- The writer now streams BGR frames into the FFmpeg binary bundled with `imageio-ffmpeg` and encodes
+  `libx264` (`veryfast`, CRF 23, `yuv420p`, `+faststart`).
+- Output is still `.mp4`; the encoder is started before frame processing, and a non-zero exit or empty
+  file fails the job with a clear message. Partial output is deleted, as before.
+- No `mp4v` fallback is kept: a silent unplayable file is worse than a failed job.
+- `imageio-ffmpeg` is added to `backend/requirements.txt`.
+- Video input containers are widened to MP4, M4V, MOV, AVI, MKV, WebM, WMV, FLV, MPEG, and TS. Each
+  upload must still match a known container signature and decode with OpenCV.
+- `mp4v` files produced before this change are not migrated; re-run the job.
+
+D-007 is superseded. No model, threshold, or metric change is implied.

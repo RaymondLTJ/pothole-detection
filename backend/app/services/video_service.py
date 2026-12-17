@@ -10,16 +10,15 @@ from pathlib import Path
 import cv2
 
 from app.config import Settings
-from app.errors import AppError, InferenceError, ValidationError
+from app.errors import AppError, ValidationError
 from app.services.job_service import JobService
 from app.services.model_service import ModelService
 from app.services.storage_service import StorageService
 from app.utils.files import VideoProbe
 from app.utils.imaging import draw_detections
+from app.utils.video_writer import H264VideoWriter
 
 logger = logging.getLogger(__name__)
-
-_CODECS = ("mp4v", "avc1")
 
 
 class VideoService:
@@ -48,7 +47,7 @@ class VideoService:
         output_path = self.storage.output_path(output_filename)
 
         capture: cv2.VideoCapture | None = None
-        writer: cv2.VideoWriter | None = None
+        writer: H264VideoWriter | None = None
         completed = False
 
         try:
@@ -77,7 +76,7 @@ class VideoService:
             if total_frames <= 0:
                 total_frames = int(capture.get(cv2.CAP_PROP_FRAME_COUNT) or 0)
 
-            writer = self._open_writer(output_path, fps, width, height)
+            writer = H264VideoWriter(output_path, fps, width, height)
 
             processed = 0
             frames_with_detections = 0
@@ -115,6 +114,9 @@ class VideoService:
             if processed == 0:
                 raise ValidationError("No frames could be decoded from the video.")
 
+            writer.close()
+            writer = None
+
             elapsed = max(time.perf_counter() - started, 1e-6)
             self.job_service.complete(
                 job_id,
@@ -138,7 +140,10 @@ class VideoService:
             self.job_service.fail(job_id, f"Video processing failed: {exc}")
         finally:
             if writer is not None:
-                writer.release()
+                try:
+                    writer.close()
+                except Exception:
+                    logger.warning("Annotated video encoder did not finish cleanly", exc_info=True)
             if capture is not None:
                 capture.release()
             if not completed:
@@ -150,24 +155,3 @@ class VideoService:
         if not math.isfinite(value) or value < 1.0 or value > 120.0:
             return 25.0
         return float(value)
-
-    @staticmethod
-    def _open_writer(
-        output_path: Path, fps: float, width: int, height: int
-    ) -> cv2.VideoWriter:
-        for codec in _CODECS:
-            fourcc = cv2.VideoWriter_fourcc(*codec)
-            writer = cv2.VideoWriter(
-                str(output_path), fourcc, fps, (int(width), int(height))
-            )
-            if writer.isOpened():
-                logger.info("Video writer initialized with codec %s", codec)
-                return writer
-            writer.release()
-            output_path.unlink(missing_ok=True)
-
-        raise InferenceError(
-            "Could not initialize an MP4 video writer (tried mp4v, avc1). "
-            "The installed OpenCV may lack the required codec. Try an MP4 input or "
-            "reinstall opencv-python."
-        )
